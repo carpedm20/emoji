@@ -441,6 +441,37 @@ def test_emoji_list():
         ]
 
 
+def test_emoji_before_incomplete_tag_sequence():
+    # A complete emoji followed by an incomplete flag-tag sequence must still
+    # be detected. The waving black flag "🏴" (U+1F3F4) is the prefix of RGI
+    # subdivision flags such as England ("🏴󠁧󠁢󠁥󠁮󠁧󠁿"). When the base flag is
+    # followed by tag characters that do not complete a known emoji (an
+    # incomplete or non-RGI subdivision), the greedy trie walk used to descend
+    # into the longer path, find no match, and drop the valid base flag.
+    flag = '\U0001f3f4'  # waving black flag, a complete RGI emoji
+    assert emoji.is_emoji(flag)
+
+    # England minus its terminating tag (U+E007F): an incomplete tag sequence.
+    england = '\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f'
+    incomplete = england[:-1]
+    assert emoji.emoji_list(incomplete) == [
+        {'match_start': 0, 'match_end': 1, 'emoji': flag}
+    ]
+    assert emoji.emoji_count(incomplete) == 1
+    assert emoji.demojize(incomplete) == ':black_flag:' + incomplete[1:]
+
+    # Base flag followed by a single stray tag character.
+    assert emoji.emoji_list(flag + '\U000e0067') == [
+        {'match_start': 0, 'match_end': 1, 'emoji': flag}
+    ]
+
+    # The complete England flag must still match as a whole (no regression).
+    assert emoji.emoji_list(england) == [
+        {'match_start': 0, 'match_end': len(england), 'emoji': england}
+    ]
+    assert emoji.demojize(england) == ':England:'
+
+
 def test_distinct_emoji_list():
     assert emoji.distinct_emoji_list('Hi, I am fine. 😁') == ['😁']
     assert emoji.distinct_emoji_list('Hi') == []
