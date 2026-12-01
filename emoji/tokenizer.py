@@ -187,13 +187,23 @@ def tokenize(string: str, keep_zwj: bool) -> Iterator[Token]:
         elif char in tree:
             j = i + 1
             sub_tree = tree[char]
+            # Track the longest prefix that is itself a complete emoji so we
+            # can fall back to it when the greedy descent ends on a node that
+            # has no 'data' (e.g. a base flag followed by an incomplete tag
+            # sequence). Without this, such a valid shorter emoji is missed.
+            last_data = sub_tree.get('data')
+            last_data_j = j
             while j < length and string[j] in sub_tree:
                 if j in ignore:
                     break
                 sub_tree = sub_tree[string[j]]
                 j += 1
-            if 'data' in sub_tree:
-                emj_data = sub_tree['data']
+                if 'data' in sub_tree:
+                    last_data = sub_tree['data']
+                    last_data_j = j
+            if last_data is not None:
+                emj_data = last_data
+                j = last_data_j
                 code_points = string[i:j]
 
                 # We cannot yield the result here, we need to defer
