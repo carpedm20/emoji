@@ -281,8 +281,20 @@ def filter_tokens(
     accumulator: List[Token] = []
     for token in matches:
         pre_previous_is_emoji = previous_is_emoji
-        if previous_is_emoji and token.value == _ZWJ:
+        if previous_is_emoji and token.value == _ZWJ and not previous_is_zwj:
             previous_is_zwj = True
+        elif previous_is_zwj and token.value == _ZWJ:
+            # A second consecutive ZWJ does not join the surrounding emoji.
+            # Yield the emoji before it and both ZWJ characters instead of
+            # merging across them, which would make the merged token's
+            # characters disagree with its start/end span in the source.
+            previous_is_emoji = False
+            previous_is_zwj = False
+            yield from accumulator
+            accumulator = []
+            if not emoji_only:
+                yield Token(_ZWJ, _ZWJ)
+                yield token
         elif isinstance(token.value, EmojiMatch):
             if pre_previous_is_emoji and previous_is_zwj:
                 if isinstance(accumulator[-1].value, EmojiMatchZWJNonRGI):
