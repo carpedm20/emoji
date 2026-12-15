@@ -117,6 +117,30 @@ def test_analyze_non_rgi_zwj():
     assert isinstance(result[3].value, emoji.EmojiMatch)
 
 
+def test_analyze_consecutive_zwj():
+    # A single ZWJ joins the two emoji into one token.
+    result = list(emoji.analyze('a\U0001f44d\u200d\U0001f680'))
+    assert len(result) == 1
+    assert result[0].chars == '\U0001f44d\u200d\U0001f680'
+
+    # Two consecutive ZWJs do not join them. Each token's characters must
+    # match the source slice covered by its start/end span.
+    text = 'a\U0001f44d\u200d\u200d\U0001f680'
+    result = list(emoji.analyze(text))
+    assert len(result) == 2
+    assert result[0].chars == '\U0001f44d'
+    assert result[1].chars == '\U0001f680'
+    for token in result:
+        assert not isinstance(token.value, str)
+        assert token.chars == token.value.emoji
+        assert token.chars == text[token.value.start : token.value.end]
+
+    # With non-emoji tokens included, both ZWJ characters are kept, so the
+    # tokens reconstruct the original string.
+    result = list(emoji.analyze(text, non_emoji=True))
+    assert ''.join(token.chars for token in result) == text
+
+
 def test_emoji_match():
     s = 'a\U0001f309b'
     token = next(emoji.analyze(s))
