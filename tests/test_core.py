@@ -455,6 +455,15 @@ def test_emoji_count():
     assert emoji.emoji_count('Hello 🇵🇱🍺🇵🇱', unique=True) == 2
 
 
+def test_count_matches_emoji_list_for_sequences():
+    text = '🇫🇷 👩🏾‍💻 🇫🇷 👍🏽 👍 👩🏾‍💻'
+    matches = emoji.emoji_list(text)
+    distinct = {match['emoji'] for match in matches}
+    assert emoji.emoji_count(text) == len(matches) == 6
+    assert emoji.emoji_count(text, unique=True) == len(distinct) == 4
+    assert set(emoji.distinct_emoji_list(text)) == distinct
+
+
 def test_replace_emoji():
     assert emoji.replace_emoji('Hi, I am fine. 😁') == 'Hi, I am fine. '
     assert emoji.replace_emoji('Hi') == 'Hi'
