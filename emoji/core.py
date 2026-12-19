@@ -368,10 +368,15 @@ def emoji_list(string: str) -> List[_EmojiListReturn]:
     ]
 
 
+def _iter_emoji(string: str) -> Iterator[str]:
+    for token in tokenize(string, keep_zwj=False):
+        if isinstance(token.value, EmojiMatch):
+            yield token.value.emoji
+
+
 def distinct_emoji_list(string: str) -> List[str]:
     """Returns distinct list of emojis from the string."""
-    distinct_list = list({e['emoji'] for e in emoji_list(string)})
-    return distinct_list
+    return list(set(_iter_emoji(string)))
 
 
 def emoji_count(string: str, unique: bool = False) -> int:
@@ -381,8 +386,8 @@ def emoji_count(string: str, unique: bool = False) -> int:
     :param unique: (optional) True if count only unique emojis
     """
     if unique:
-        return len(distinct_emoji_list(string))
-    return len(emoji_list(string))
+        return len(set(_iter_emoji(string)))
+    return sum(1 for _ in _iter_emoji(string))
 
 
 def is_emoji(string: str) -> bool:
