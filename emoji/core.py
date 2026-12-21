@@ -399,8 +399,8 @@ def purely_emoji(string: str) -> bool:
     This might not imply that `is_emoji` for all the characters, for example,
     if the string contains variation selectors.
     """
-    return all(isinstance(m.value, EmojiMatch) for m in analyze(string, non_emoji=True))
-
+    tokens = list(analyze(string, non_emoji=True))
+    return  bool(tokens) and all(isinstance(m.value, EmojiMatch) for m in tokens)
 
 def version(string: str) -> float:
     """
