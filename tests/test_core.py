@@ -700,6 +700,9 @@ def test_combine_with_component():
 
 
 purely_emoji_testdata = [
+    ('', False),
+    ('\ufe0e', False),
+    ('\ufe0f', False),
     ('\U0001f600\ufe0f', True),
     ('\U0001f600', True),
     ('\U0001f600\U0001f600\U0001f600', True),
