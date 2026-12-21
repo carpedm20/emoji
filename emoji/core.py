@@ -400,7 +400,7 @@ def purely_emoji(string: str) -> bool:
     if the string contains variation selectors.
     """
     tokens = list(analyze(string, non_emoji=True))
-    return  bool(tokens) and all(isinstance(m.value, EmojiMatch) for m in tokens)
+    return bool(tokens) and all(isinstance(m.value, EmojiMatch) for m in tokens)
 
 def version(string: str) -> float:
     """
