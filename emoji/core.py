@@ -387,8 +387,8 @@ def emoji_count(string: str, unique: bool = False) -> int:
 
 def is_emoji(string: str) -> bool:
     """
-    Returns True if the string is a single emoji, and it is "recommended for
-    general interchange" by Unicode.org.
+    Returns True if the entire string is a key in :data:`EMOJI_DATA`,
+    regardless of its qualification status.
     """
     return string in unicode_codes.EMOJI_DATA
 
