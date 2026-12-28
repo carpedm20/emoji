@@ -152,7 +152,7 @@ To count the number of emoji in a string, use :func:`emoji_count`:
 
 ..
 
-You can check if a string is a single, valid emoji with :func:`is_emoji`
+Use :func:`is_emoji` to check whether the entire string matches one entry in :data:`EMOJI_DATA`.
 
 .. doctest::
 
@@ -162,6 +162,22 @@ You can check if a string is a single, valid emoji with :func:`is_emoji`
     False
     >>> emoji.is_emoji('test')
     False
+
+..
+
+This includes minimally qualified and unqualified emoji. If you need a fully
+qualified emoji, check the entry's ``status``. For example, both forms of the
+smiling face below are recognized, but only the one with the variation
+selector ``\ufe0f`` is fully qualified.
+
+.. doctest::
+
+    >>> emoji.is_emoji('\u263a'), emoji.is_emoji('\u263a\ufe0f')
+    (True, True)
+    >>> emoji.EMOJI_DATA['\u263a']['status'] == emoji.STATUS['fully_qualified']
+    False
+    >>> emoji.EMOJI_DATA['\u263a\ufe0f']['status'] == emoji.STATUS['fully_qualified']
+    True
 
 ..
 
