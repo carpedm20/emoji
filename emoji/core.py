@@ -172,7 +172,8 @@ def emojize(
     )
 
     def replace(match: Match[str]) -> str:
-        name = match.group(1)[len(delimiters[0]) : -len(delimiters[1])]
+        end = -len(delimiters[1]) if delimiters[1] else None
+        name = match.group(1)[len(delimiters[0]) : end]
         emj = unicode_codes.get_emoji_by_name(
             _DEFAULT_DELIMITER
             + unicodedata.normalize('NFKC', name)
