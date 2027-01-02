@@ -169,3 +169,16 @@ def test_emoji_match():
     assert isinstance(woman, emoji.EmojiMatch)
     assert woman.start == 3
     assert woman.end == 4
+
+
+def test_consecutive_joiner_spans():
+    for count in (1, 2, 3):
+        text = 'a👍' + '\u200d' * count + '🚀\u200d🦷'
+        tokens = list(emoji.analyze(text))
+        assert len(tokens) == (1 if count == 1 else 2)
+        for token in tokens:
+            match = token.value
+            assert isinstance(match, emoji.EmojiMatch)
+            assert token.chars == match.emoji == text[match.start : match.end]
+        all_tokens = emoji.analyze(text, non_emoji=True)
+        assert ''.join(token.chars for token in all_tokens) == text
