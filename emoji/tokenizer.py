@@ -281,7 +281,7 @@ def filter_tokens(
     accumulator: List[Token] = []
     for token in matches:
         pre_previous_is_emoji = previous_is_emoji
-        if previous_is_emoji and token.value == _ZWJ:
+        if previous_is_emoji and token.value == _ZWJ and not previous_is_zwj:
             previous_is_zwj = True
         elif isinstance(token.value, EmojiMatch):
             if pre_previous_is_emoji and previous_is_zwj:
@@ -305,6 +305,10 @@ def filter_tokens(
             previous_is_emoji = True
             previous_is_zwj = False
         else:
+            # Consecutive joiners cannot form a single emoji sequence.
+            # Restore the first joiner before emitting the second one.
+            if previous_is_zwj and token.value == _ZWJ and not emoji_only:
+                accumulator.append(Token(_ZWJ, _ZWJ))
             # Other character, not an emoji
             previous_is_emoji = False
             previous_is_zwj = False
